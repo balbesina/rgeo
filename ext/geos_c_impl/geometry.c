@@ -14,6 +14,7 @@
 #include "factory.h"
 #include "geometry.h"
 #include "globals.h"
+#include "nogvl.h"
 
 RGEO_BEGIN_C
 
@@ -1138,11 +1139,19 @@ typedef struct
   GEOSGeometry* valid_geom;
 } make_valid_ctx;
 
+// Runs without the GVL, see rgeo_geos_without_gvl.
+static void*
+make_valid_nogvl(GEOSContextHandle_t handle, void* arg)
+{
+  make_valid_ctx* ctx = (make_valid_ctx*)arg;
+  return GEOSMakeValidWithParams_r(handle, ctx->self_geom, ctx->params);
+}
+
 static VALUE
 make_valid_perform(VALUE arg)
 {
   make_valid_ctx* ctx = (make_valid_ctx*)arg;
-  ctx->valid_geom = GEOSMakeValidWithParams(ctx->self_geom, ctx->params);
+  ctx->valid_geom = rgeo_geos_without_gvl(make_valid_nogvl, ctx);
   return Qnil;
 }
 
@@ -1175,6 +1184,8 @@ method_geometry_make_valid(VALUE self, VALUE method, VALUE keepCollapsed)
   ctx.valid_geom = NULL;
 
   rb_ensure(make_valid_perform, (VALUE)&ctx, make_valid_cleanup, (VALUE)&ctx);
+  // self owns self_geom, which GEOS read without the GVL.
+  RB_GC_GUARD(self);
 
   if (!ctx.valid_geom) {
     rb_raise(rb_eRGeoInvalidGeometry,

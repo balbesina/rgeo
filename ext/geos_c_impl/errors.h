@@ -22,6 +22,10 @@ extern VALUE rb_eGeosError;
 void
 rgeo_init_geos_errors();
 
+// Raises the RGeo error matching a GEOS error message, which has the form
+// "<GEOS exception name>: <details>".
+NORETURN(void rgeo_raise_geos_error(const char* message));
+
 RGEO_END_C
 
 #endif // RGEO_GEOS_SUPPORTED

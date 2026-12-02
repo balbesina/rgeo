@@ -47,6 +47,7 @@ if have_header("geos_c.h")
   have_func("GEOSCoordSeq_isCCW_r", "geos_c.h")
   have_func("GEOSDensify", "geos_c.h")
   have_func("GEOSPolygonHullSimplify", "geos_c.h")
+  have_func("GEOSContext_setInterruptCallback_r", "geos_c.h")
   have_func("rb_memhash", "ruby.h")
   have_func("rb_gc_mark_movable", "ruby.h")
 end

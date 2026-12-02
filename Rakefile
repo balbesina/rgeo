@@ -6,7 +6,12 @@ require "ruby_memcheck"
 require "bundler/gem_tasks"
 require "yard"
 
-RubyMemcheck.config(binary_name: "geos_c_impl")
+RubyMemcheck.config(
+  binary_name: "geos_c_impl",
+  # Valgrind runs one thread at a time. Its default scheduler lets a busy
+  # thread starve the others, which defeats tests of GVL-free GEOS calls.
+  valgrind_options: RubyMemcheck::Configuration::DEFAULT_VALGRIND_OPTIONS + ["--fair-sched=yes"]
+)
 
 # Build tasks
 

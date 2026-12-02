@@ -1,12 +1,11 @@
-
-#ifndef RGEO_GEOS_ERROS_INCLUDED
-#define RGEO_GEOS_ERROS_INCLUDED
-
 #include <ruby.h>
 
 #include "preface.h"
 
 #ifdef RGEO_GEOS_SUPPORTED
+
+#include <ctype.h>
+#include <string.h>
 
 #include "errors.h"
 #include "globals.h"
@@ -37,8 +36,38 @@ rgeo_init_geos_errors()
     rb_define_class_under(error_module, "GeosError", rb_eRGeoError);
 }
 
+void
+rgeo_raise_geos_error(const char* message)
+{
+  size_t size = strlen(message) + 1;
+  char geos_full_error[size];
+  memcpy(geos_full_error, message, size);
+
+  // NOTE: strtok is destructive, geos_full_error is not to be used afterwards.
+  char* geos_error = strtok(geos_full_error, ":");
+  char* geos_message = strtok(NULL, ":");
+
+  if (!geos_error) {
+    rb_raise(rb_eGeosError, "Unknown GEOS error");
+  }
+  if (geos_message) {
+    while (isspace(*geos_message))
+      geos_message++;
+  }
+
+  if (streq(geos_error, "UnsupportedOperationException")) {
+    rb_raise(rb_eRGeoUnsupportedOperation, "%s", geos_message);
+  } else if (streq(geos_error, "IllegalArgumentException")) {
+    rb_raise(rb_eRGeoInvalidGeometry, "%s", geos_message);
+  } else if (streq(geos_error, "ParseException")) {
+    rb_raise(rb_eRGeoParseError, "%s", geos_message);
+  } else if (geos_message) {
+    rb_raise(rb_eGeosError, "%s: %s", geos_error, geos_message);
+  } else {
+    rb_raise(rb_eGeosError, "%s", geos_error);
+  }
+}
+
 RGEO_END_C
 
 #endif // RGEO_GEOS_SUPPORTED
-
-#endif // RGEO_GEOS_ERROS_INCLUDED
