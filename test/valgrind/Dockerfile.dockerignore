@@ -1,0 +1,7 @@
+# Used by `docker build -f test/valgrind/Dockerfile` (see bin/docker_valgrind).
+# Keep host-specific files out of the image.
+.git
+tmp
+Gemfile.lock
+lib/rgeo/geos/*.bundle
+lib/rgeo/geos/*.so

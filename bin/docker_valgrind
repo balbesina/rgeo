@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
+#
+# Runs the GEOS CAPI tests under valgrind in Docker.
+# Set GEOS_VERSION (e.g. GEOS_VERSION=3.14.1) to build that GEOS version from
+# source instead of using the distribution's one.
 
-cp test/valgrind/Dockerfile .
-trap 'rm Dockerfile' EXIT
-docker build -t rgeo-valgrind . && docker run -it rgeo-valgrind
+set -e
+
+cd "$(dirname "$(dirname "$(realpath "$0")")")"
+
+docker build -f test/valgrind/Dockerfile \
+	${GEOS_VERSION:+--build-arg GEOS_VERSION="$GEOS_VERSION"} \
+	-t rgeo-valgrind .
+docker run --rm $([ -t 0 ] && echo -it) rgeo-valgrind
